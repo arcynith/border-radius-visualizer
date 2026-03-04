@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Border Radius Visualizer — Desain Shape Organik</title>
+    <meta
+      name="description"
+      content="Visual generator 8-point border-radius untuk membuat shape unik."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="https://unpkg.com/lucide@latest" />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f8fafc;
+        --dim: #94a3b8;
+        --line: #334155;
+        --pink: #ec4899;
+        --blue: #3b82f6;
+        --font: "Outfit", sans-serif;
+        --mono: "Space Mono", monospace;
+      }
+      body {
+        font-family: var(--font);
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: clamp(16px, 4vw, 32px);
+      }
+      .container {
+        max-width: 800px;
+        width: 100%;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+      }
+      header {
+        margin-bottom: 48px;
+      }
+      .badge {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--pink);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        display: inline-block;
+        margin-bottom: 12px;
+        border: 1px solid var(--pink);
+        padding: 2px 10px;
+        border-radius: 12px;
+        background: rgba(236, 72, 153, 0.1);
+      }
+      h1 {
+        font-size: clamp(24px, 6vw, 40px);
+        font-weight: 700;
+      }
+      h1 span {
+        color: var(--blue);
+      }
+
+      .visualizer {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        margin: 60px 0;
+        width: 100%;
+      }
+
+      /* Box model for layout */
+      .box-wrapper {
+        position: relative;
+        width: min(100%, 350px);
+        aspect-ratio: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .blob {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, var(--pink), var(--blue));
+        transition: border-radius 0.1s;
+        border: 4px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+      }
+
+      /* Sliders absolute positioning outside the box bounds */
+      input[type="range"] {
+        position: absolute;
+        appearance: none;
+        background: var(--line);
+        height: 4px;
+        border-radius: 2px;
+        outline: none;
+        z-index: 10;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--card);
+        border: 4px solid #fff;
+        cursor: grab;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+        transition: transform 0.1s;
+      }
+      input[type="range"]::-webkit-slider-thumb:active {
+        cursor: grabbing;
+        transform: scale(1.2);
+      }
+
+      /* 8 inputs layout */
+      /* Top edge (Left-Right) */
+      #tl {
+        top: -30px;
+        left: 0;
+        width: 45%;
+      }
+      #tr {
+        top: -30px;
+        right: 0;
+        width: 45%;
+        direction: rtl;
+      } /* invert for aesthetic symmetry */
+
+      /* Bottom edge (Left-Right) */
+      #bl {
+        bottom: -30px;
+        left: 0;
+        width: 45%;
+      }
+      #br {
+        bottom: -30px;
+        right: 0;
+        width: 45%;
+        direction: rtl;
+      }
+
+      /* Left edge (Top-Bottom) needs rotation */
+      #lt {
+        left: -40px;
+        top: 20%;
+        width: 45%;
+        transform: rotate(90deg);
+        transform-origin: left center;
+      }
+      #lb {
+        left: -40px;
+        bottom: 20%;
+        width: 45%;
+        transform: rotate(90deg);
+        transform-origin: left center;
+        direction: rtl;
+      }
+
+      /* Right edge (Top-Bottom) needs rotation */
+      #rt {
+        right: -40px;
+        top: 20%;
+        width: 45%;
+        transform: rotate(90deg);
+        transform-origin: right center;
+        direction: rtl;
+      }
+      #rb {
+        right: -40px;
+        bottom: 20%;
+        width: 45%;
+        transform: rotate(90deg);
+        transform-origin: right center;
+      }
+
+      .code-box {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 24px;
+        width: 100%;
+        max-width: 600px;
+        text-align: left;
+        position: relative;
+        margin: 0 auto;
+      }
+      .code {
+        font-family: var(--mono);
+        font-size: 15px;
+        color: #e2e8f0;
+        word-break: break-all;
+        line-height: 1.6;
+      }
+      .code .prop {
+        color: #38bdf8;
+      }
+      .code .val {
+        color: #f472b6;
+      }
+      .copy-btn {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        background: var(--line);
+        color: #fff;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-family: var(--font);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .copy-btn:hover {
+        background: var(--blue);
+      }
+
+      footer {
+        font-size: 12px;
+        color: var(--dim);
+        margin-top: auto;
+        padding-top: 48px;
+        font-family: var(--mono);
+      }
+
+      /* Custom shapes */
+      .presets {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 32px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .preset {
+        width: 40px;
+        height: 40px;
+        background: var(--line);
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 2px solid transparent;
+      }
+      .preset:hover {
+        border-color: var(--text);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="badge">#103 Desain</div>
+        <h1>Border Radius <span>Visualizer</span></h1>
+      </header>
+
+      <div class="presets">
+        <div
+          class="preset"
+          style="border-radius: 50%"
+          onclick="setPreset(50, 50, 50, 50, 50, 50, 50, 50)"
+        ></div>
+        <div
+          class="preset"
+          style="border-radius: 20px"
+          onclick="setPreset(20, 20, 20, 20, 20, 20, 20, 20)"
+        ></div>
+        <div
+          class="preset"
+          style="border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%"
+          onclick="setPreset(30, 70, 70, 30, 30, 30, 70, 70)"
+        ></div>
+        <div
+          class="preset"
+          style="border-radius: 64% 36% 27% 73% / 55% 58% 42% 45%"
+          onclick="setPreset(64, 36, 27, 73, 55, 58, 42, 45)"
+        ></div>
+        <div
+          class="preset"
+          style="border-radius: 41% 59% 41% 59% / 59% 41% 59% 41%"
+          onclick="setPreset(41, 59, 41, 59, 59, 41, 59, 41)"
+        ></div>
+      </div>
+
+      <div class="visualizer">
+        <div class="box-wrapper">
+          <div class="blob" id="blob"></div>
+
+          <!-- Top (horizontal) -->
+          <input
+            type="range"
+            id="tl"
+            min="0"
+            max="100"
+            value="30"
+            oninput="upd()"
+          />
+          <input
+            type="range"
+            id="tr"
+            min="0"
+            max="100"
+            value="70"
+            oninput="upd()"
+          />
+
+          <!-- Bottom (horizontal) -->
+          <input
+            type="range"
+            id="bl"
+            min="0"
+            max="100"
+            value="70"
+            oninput="upd()"
+          />
+          <input
+            type="range"
+            id="br"
+            min="0"
+            max="100"
+            value="30"
+            oninput="upd()"
+          />
+
+          <!-- Left (vertical) -->
+          <input
+            type="range"
+            id="lt"
+            min="0"
+            max="100"
+            value="30"
+            oninput="upd()"
+          />
+          <input
+            type="range"
+            id="lb"
+            min="0"
+            max="100"
+            value="70"
+            oninput="upd()"
+          />
+
+          <!-- Right (vertical) -->
+          <input
+            type="range"
+            id="rt"
+            min="0"
+            max="100"
+            value="30"
+            oninput="upd()"
+          />
+          <input
+            type="range"
+            id="rb"
+            min="0"
+            max="100"
+            value="70"
+            oninput="upd()"
+          />
+        </div>
+      </div>
+
+      <div class="code-box">
+        <div class="code" id="cssOut">
+          border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+        </div>
+        <button class="copy-btn" onclick="copyCSS()">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path
+              d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+            ></path>
+          </svg>
+          Copy
+        </button>
+      </div>
+
+      <footer>&copy; 2026 Border Radius Visualizer</footer>
+    </div>
+
+    <script>
+      // IDs match variables: tl, tr, br, bl (horizontal) / lt, rt, rb, lb (vertical)
+      const els = ["tl", "tr", "br", "bl", "lt", "rt", "rb", "lb"].reduce(
+        (a, c) => {
+          a[c] = document.getElementById(c);
+          return a;
+        },
+        {},
+      );
+      const blob = document.getElementById("blob");
+      const out = document.getElementById("cssOut");
+
+      function upd() {
+        // Syntax: tl tr br bl / lt rt rb lb
+        // But wait, the standard spec is:
+        // horizontal: top-left top-right bottom-right bottom-left
+        // vertical: top-left top-right bottom-right bottom-left
+        // So horizontal is tl, tr, br, bl
+        // Vertical is lt, rt, rb, lb
+
+        const h = `${els.tl.value}% ${100 - els.tr.value}% ${100 - els.br.value}% ${els.bl.value}%`;
+        const v = `${els.lt.value}% ${els.rt.value}% ${els.rb.value}% ${els.lb.value}%`;
+
+        const rad = `${h} / ${v}`;
+        blob.style.borderRadius = rad;
+
+        out.innerHTML = `<span class="prop">border-radius</span>: <span class="val">${rad}</span>;`;
+      }
+
+      function setPreset(...vals) {
+        // vals order map to the 8 ids: tl, tr, br, bl, lt, rt, rb, lb
+        // But wait, my manual inputs above need translation due to how the sliders visually align
+        // Let's just hardcode the slider values for simplicity
+        els.tl.value = vals[0];
+        els.tr.value = 100 - vals[1]; // because direction rtl means value is inverted visually
+        els.br.value = 100 - vals[2];
+        els.bl.value = vals[3];
+
+        els.lt.value = vals[4];
+        els.rt.value = vals[5];
+        els.rb.value = vals[6];
+        els.lb.value = vals[7];
+
+        upd();
+      }
+
+      function copyCSS() {
+        navigator.clipboard.writeText(
+          blob.style.borderRadius
+            ? `border-radius: ${blob.style.borderRadius};`
+            : `border-radius: 50%;`,
+        );
+        alert("Disalin!");
+      }
+
+      upd();
+    </script>
+  </body>
+</html>
